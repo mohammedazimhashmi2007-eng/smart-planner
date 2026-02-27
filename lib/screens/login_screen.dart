@@ -7,14 +7,12 @@ import '../services/auth_service.dart';
 import 'home_screen.dart';
 import 'signup_screen.dart';
 
-import '../providers/theme_provider.dart'; // add this at top if missing
-
 class LoginScreen extends StatefulWidget {
-  final ThemeProvider themeProvider; // ✅ ADD
+  final ThemeProvider themeProvider;
 
   const LoginScreen({
     super.key,
-    required this.themeProvider, // ✅ ADD
+    required this.themeProvider,
   });
 
   @override
@@ -33,6 +31,16 @@ class _LoginScreenState extends State<LoginScreen> {
     _emailCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
+  }
+
+  void _snack(String msg, {bool ok = true}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: ok ? const Color(0xFF22C55E) : Colors.redAccent,
+      ),
+    );
   }
 
   String _friendlyAuthMessage(Object e) {
@@ -58,6 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    if (_loading) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
@@ -74,17 +83,14 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
         MaterialPageRoute(
           builder: (_) => HomeScreen(
-            themeProvider: widget.themeProvider, // ✅ ADD
+            themeProvider: widget.themeProvider,
           ),
         ),
       );
 
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_friendlyAuthMessage(e))),
-      );
+      _snack(_friendlyAuthMessage(e), ok: false);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -185,6 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {
+                        if (_loading) return;
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
@@ -222,6 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Center(
                     child: TextButton(
                       onPressed: () {
+                        if (_loading) return;
                         Navigator.push(
                           context,
                           MaterialPageRoute(

@@ -33,6 +33,19 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
   final _db = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
 
+  bool _isAddingSubject = false;
+  bool _isAddingLab = false;
+
+  void _snack(String msg, {bool ok = true}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: ok ? const Color(0xFF22C55E) : Colors.redAccent,
+      ),
+    );
+  }
+
   Future<void> _syncToGlobal(String name, String type) async {
     final user = _auth.currentUser;
     if (user == null) return;
@@ -40,7 +53,6 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
     final collection = type == "subject" ? "subjects" : "teachers";
     final colRef = _db.collection("users").doc(user.uid).collection(collection);
 
-    // Check if already exists to avoid duplicates
     final existing = await colRef.where("name", isEqualTo: name).get();
     if (existing.docs.isEmpty) {
       await colRef.add({
@@ -50,11 +62,23 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
     }
   }
 
-  void _addSubject() {
-    if (_subCtrl.text.isNotEmpty && _teachCtrl.text.isNotEmpty) {
+  Future<void> _addSubject() async {
+    if (_isAddingSubject) return;
+    if (_subCtrl.text.isEmpty || _teachCtrl.text.isEmpty) {
+      _snack("Please enter both subject and teacher", ok: false);
+      return;
+    }
+
+    setState(() => _isAddingSubject = true);
+
+    try {
       final subject = _subCtrl.text.trim();
       final teacher = _teachCtrl.text.trim();
 
+      await _syncToGlobal(subject, "subject");
+      await _syncToGlobal(teacher, "teacher");
+
+      if (!mounted) return;
       setState(() {
         _subjectTeachers.add({
           "subject": subject,
@@ -63,18 +87,29 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
         _subCtrl.clear();
         _teachCtrl.clear();
       });
-
-      // Sync to global subjects and teachers screens
-      _syncToGlobal(subject, "subject");
-      _syncToGlobal(teacher, "teacher");
+      _snack("Subject added ✅");
+    } finally {
+      if (mounted) setState(() => _isAddingSubject = false);
     }
   }
 
-  void _addLab() {
-    if (_labSubCtrl.text.isNotEmpty && _labTeachCtrl.text.isNotEmpty) {
+  Future<void> _addLab() async {
+    if (_isAddingLab) return;
+    if (_labSubCtrl.text.isEmpty || _labTeachCtrl.text.isEmpty) {
+      _snack("Please enter both lab and teacher", ok: false);
+      return;
+    }
+
+    setState(() => _isAddingLab = true);
+
+    try {
       final lab = _labSubCtrl.text.trim();
       final teacher = _labTeachCtrl.text.trim();
 
+      await _syncToGlobal(lab, "subject");
+      await _syncToGlobal(teacher, "teacher");
+
+      if (!mounted) return;
       setState(() {
         _labs.add({
           "subject": lab,
@@ -85,10 +120,9 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
         _labTeachCtrl.clear();
         _labPeriodsCtrl.text = "2";
       });
-
-      // Sync to global subjects and teachers screens
-      _syncToGlobal(lab, "subject");
-      _syncToGlobal(teacher, "teacher");
+      _snack("Lab added ✅");
+    } finally {
+      if (mounted) setState(() => _isAddingLab = false);
     }
   }
 
@@ -184,8 +218,10 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent),
-                      onPressed: _addSubject,
-                      icon: const Icon(Icons.add, color: Colors.white),
+                      onPressed: _isAddingSubject ? null : _addSubject,
+                      icon: _isAddingSubject 
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.add, color: Colors.white),
                       label: const Text("ADD SUBJECT", style: TextStyle(color: Colors.white)),
                     ),
                   ),
@@ -252,8 +288,10 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.indigoAccent),
-                      onPressed: _addLab,
-                      icon: const Icon(Icons.science, color: Colors.white),
+                      onPressed: _isAddingLab ? null : _addLab,
+                      icon: _isAddingLab
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.science, color: Colors.white),
                       label: const Text("ADD LAB", style: TextStyle(color: Colors.white)),
                     ),
                   ),
@@ -297,6 +335,7 @@ class _ModuleAcademicFormState extends State<ModuleAcademicForm> {
                 ),
                 onPressed: () {
                   if (_subjectTeachers.isEmpty && _labs.isEmpty) {
+                    ScaffoldMessenger.of(context).clearSnackBars();
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please add at least one subject or lab")));
                     return;
                   }
