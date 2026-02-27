@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "925954786908",
+    "project_id": "smart-timetable-newgenerator",
+    "storage_bucket": "smart-timetable-newgenerator.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925954786908:android:8be18e87de2de876aa4899",
+        "android_client_info": {
+          "package_name": "com.example.smart_timetable_newgenerator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCs76FYfUUT8ZLXcbX-3bvPNoNqJXy_37s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

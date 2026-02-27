@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gov-blue-50: #f0f4f8;
+  --color-gov-blue-100: #d9e2ec;
+  --color-gov-blue-200: #bcccdc;
+  --color-gov-blue-600: #334e68;
+  --color-gov-blue-700: #243b53;
+  --color-gov-blue-800: #102a43;
+  --color-gov-blue-900: #040e16;
+
+  --color-gov-accent-saffron: #ff9933;
+  --color-gov-accent-green: #128807;
+  --color-gov-accent-blue: #000080;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #102a43;
+  --card: #ffffff;
+  --card-foreground: #102a43;
+  --popover: #ffffff;
+  --popover-foreground: #102a43;
+  --primary: #243b53;
+  --primary-foreground: #f0f4f8;
+  --secondary: #f0f4f8;
+  --secondary-foreground: #243b53;
+  --muted: #f0f4f8;
+  --muted-foreground: #486581;
+  --accent: #f0f4f8;
+  --accent-foreground: #243b53;
+  --destructive: #ef4444;
+  --destructive-foreground: #f0f4f8;
+  --border: #d9e2ec;
+  --input: #d9e2ec;
+  --ring: #243b53;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.gov-gradient {
+  background: linear-gradient(135deg, var(--color-gov-blue-800) 0%, var(--color-gov-blue-600) 100%);
+}

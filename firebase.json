@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "smart-timetable-newgenerator",
+          "appId": "1:925954786908:android:8be18e87de2de876aa4899",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "smart-timetable-newgenerator",
+          "configurations": {
+            "android": "1:925954786908:android:8be18e87de2de876aa4899",
+            "ios": "1:925954786908:ios:9dc3054c29ce39edaa4899",
+            "macos": "1:925954786908:ios:9dc3054c29ce39edaa4899",
+            "web": "1:925954786908:web:bd6725efe3f418b8aa4899",
+            "windows": "1:925954786908:web:26fafc65ee71269aaa4899"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}
